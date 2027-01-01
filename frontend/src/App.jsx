@@ -65,12 +65,13 @@ function App() {
           <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
             <div className="glass-card" style={{ padding: '0.5rem 1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <Activity size={16} className="pulse-emerald" style={{ color: 'var(--accent-primary)' }} />
-              <span style={{ fontSize: '0.875rem', fontWeight: 600 }}>CORE ONLINE</span>
+              <span style={{ fontSize: '0.875rem', fontWeight: 600 }}>DEMO ONLY</span>
             </div>
             <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '0.875rem' }}>AD</div>
           </div>
         </header>
 
+        <p role="note" className="glass-card" style={{ padding: '0.75rem 1rem', marginBottom: '1rem' }}>Synthetic prototype. No verified campus energy feed or official coefficient is configured.</p>
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/analytics" element={<Analytics />} />

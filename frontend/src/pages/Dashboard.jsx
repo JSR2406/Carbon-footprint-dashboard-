@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { fetchStats } from '../api';
+import React from 'react';
+import { demoBuildings, demoStats } from '../demo-data';
 import {
     ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
     PieChart, Pie, Cell
@@ -18,12 +18,13 @@ const data = [
     { name: '20:00', co2: 110, power: 40 },
 ];
 
-const deptEmissions = [
-    { name: 'Computer Sc.', value: 45, color: '#10b981' },
-    { name: 'Mechanical', value: 30, color: '#3b82f6' },
-    { name: 'Civil', value: 15, color: '#f59e0b' },
-    { name: 'Admin', value: 10, color: '#ec4899' },
-];
+const sampleColors = ['#10b981', '#3b82f6', '#f59e0b', '#ec4899'];
+const deptEmissions = demoBuildings.map((building, i) => ({
+    name: building.name,
+    value: building.energy_kwh,
+    share: building.energy_kwh / demoStats.energy_kwh * 100,
+    color: sampleColors[i],
+}));
 
 const StatCard = ({ title, value, unit, icon: Icon, trend, colorClass }) => (
     <div className="glass-card" style={{ padding: '1.5rem' }}>
@@ -45,36 +46,10 @@ const StatCard = ({ title, value, unit, icon: Icon, trend, colorClass }) => (
 );
 
 const Dashboard = ({ showMap }) => {
-    const [livePower, setLivePower] = useState(124.5);
-    const [activeSensors, setActiveSensors] = useState(127);
-    const [stats, setStats] = useState({ co2: 842, anomalies: 3 });
-
-    useEffect(() => {
-        const loadInitialStats = async () => {
-            try {
-                const data = await fetchStats();
-                setStats({ co2: data.total_co2e_today, anomalies: data.anomalies });
-                setActiveSensors(data.active_devices);
-            } catch (err) {
-                console.error('Failed to load stats', err);
-            }
-        };
-        loadInitialStats();
-    }, []);
-
-    useEffect(() => {
-        const wsBase = import.meta.env.VITE_WS_BASE_URL || 'ws://localhost:8000';
-        const ws = new WebSocket(`${wsBase}/ws/campus`);
-        ws.onmessage = (event) => {
-            const payload = JSON.parse(event.data);
-            if (payload.power_kw) setLivePower(payload.power_kw);
-        };
-        return () => ws.close();
-    }, []);
-
     if (showMap) {
         return (
             <div className="glass-card" style={{ height: '75vh', overflow: 'hidden' }}>
+                <p role="note" style={{ padding: '1rem' }}>Illustrative location marker, not a live sensor or emissions map.</p>
                 <MapContainer center={[18.6544, 73.7731]} zoom={17} style={{ height: '100%', width: '100%' }}>
                     <TileLayer
                         url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
@@ -84,8 +59,8 @@ const Dashboard = ({ showMap }) => {
                         <Popup>
                             <div style={{ padding: '4px' }}>
                                 <b style={{ color: '#10b981' }}>Computer Engineering Lab</b><br />
-                                Load: 12.4 kW<br />
-                                CO2: 8.5 kg/hr
+                                Sample load: 12.4 kW<br />
+                                No measured CO₂e rate
                             </div>
                         </Popup>
                     </Marker>
@@ -97,18 +72,24 @@ const Dashboard = ({ showMap }) => {
 
     return (
         <>
+            <section role="note" className="glass-card" style={{ marginBottom: '1.5rem', padding: '1.25rem' }}>
+                <strong>Measured campus emissions: unavailable.</strong>
+                <p>Showing only the fixed synthetic fixture for {demoStats.period_start.slice(0,10)} (IST), not live readings or today's total.
+                    Electricity-only demonstration: interval kWh × {demoStats.factor.kg_co2e_per_kwh} {demoStats.factor.unit}.
+                    Factor {demoStats.factor.id} is unverified and not an official grid factor; no inventory or savings claim.</p>
+            </section>
             <div className="stat-grid" style={{ marginBottom: '2rem' }}>
-                <StatCard title="Real-time Load" value={livePower.toFixed(1)} unit="kW" icon={Zap} trend="-4.2%" colorClass="accent-secondary" />
-                <StatCard title="Estimated CO2" value={stats.co2.toFixed(0)} unit="kg" icon={Leaf} trend="+2.1%" colorClass="accent-primary" />
-                <StatCard title="Fleet Status" value={activeSensors} unit="Active" icon={Activity} colorClass="accent-warm" />
-                <StatCard title="Anomalies 24h" value={stats.anomalies} unit="Events" icon={AlertTriangle} colorClass="accent-warm" />
+                <StatCard title="Live measured load" value="Unavailable" unit="" icon={Zap} colorClass="accent-secondary" />
+                <StatCard title="Demo interval energy" value={demoStats.energy_kwh.toFixed(1)} unit="kWh" icon={Activity} colorClass="accent-secondary" />
+                <StatCard title="Demo estimated CO₂e" value={demoStats.estimated_co2e_kg.toFixed(2)} unit="kg CO₂e" icon={Leaf} colorClass="accent-primary" />
+                <StatCard title="Demo sample meters" value={demoStats.sample_meter_count} unit="fixtures" icon={AlertTriangle} colorClass="accent-warm" />
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2rem' }}>
                 <div className="glass-card" style={{ padding: '1.5rem', height: '450px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '2rem' }}>
-                        <h3 style={{ fontSize: '1.25rem', fontWeight: 600 }}>Energy Intelligence</h3>
-                        <div style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>Live Stream</div>
+                        <h3 style={{ fontSize: '1.25rem', fontWeight: 600 }}>Sample load profile (kW)</h3>
+                        <div style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>Separate illustrative profile; not part of interval estimate</div>
                     </div>
                     <ResponsiveContainer width="100%" height="80%">
                         <AreaChart data={data}>
@@ -131,7 +112,7 @@ const Dashboard = ({ showMap }) => {
                 </div>
 
                 <div className="glass-card" style={{ padding: '1.5rem', height: '450px' }}>
-                    <h3 style={{ fontSize: '1.25rem', fontWeight: 600, marginBottom: '2rem' }}>Dept Distribution</h3>
+                    <h3 style={{ fontSize: '1.25rem', fontWeight: 600, marginBottom: '2rem' }}>Demo interval energy distribution (kWh)</h3>
                     <ResponsiveContainer width="100%" height="60%">
                         <PieChart>
                             <Pie
@@ -155,7 +136,7 @@ const Dashboard = ({ showMap }) => {
                                     <div style={{ width: '10px', height: '10px', borderRadius: '3px', background: d.color }}></div>
                                     <span style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>{d.name}</span>
                                 </div>
-                                <span style={{ fontWeight: 600 }}>{d.value}%</span>
+                                <span style={{ fontWeight: 600 }}>{d.share.toFixed(1)}%</span>
                             </div>
                         ))}
                     </div>

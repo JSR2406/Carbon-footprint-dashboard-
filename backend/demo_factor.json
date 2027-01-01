@@ -1,0 +1,9 @@
+{
+  "id": "legacy-campus-demo-0.85-v1",
+  "kg_co2e_per_kwh": 0.85,
+  "unit": "kg CO2e/kWh",
+  "source": "Existing repository's illustrative 0.85 coefficient (not an official emission factor)",
+  "status": "synthetic_unverified",
+  "source_publication_date": null,
+  "scope": "Illustrative electricity-use estimate only; not a campus greenhouse gas inventory"
+}

@@ -8,7 +8,8 @@ from datetime import datetime
 # Local Modules
 from backend.auth import auth_manager, authenticate_user
 from backend.alerts import alert_system
-from backend.database import get_db
+from backend.carbon import demo_stats, live_unavailable
+from fastapi.responses import JSONResponse
 
 app = FastAPI(title="Campus Carbon API - Advanced")
 
@@ -24,7 +25,7 @@ connected_clients = []
 
 @app.get("/")
 async def root():
-    return {"status": "online", "message": "DY Patil Carbon Monitoring API v2.0"}
+    return {"status": "online", "message": "Campus Carbon API prototype", "data_mode": "synthetic_demo", "measured_data": "unavailable"}
 
 # AUTH ENDPOINTS
 @app.post("/token")
@@ -74,29 +75,17 @@ async def broadcast_metric(data: dict):
         except Exception:
             connected_clients.remove(client)
 
-# LIVE STATS (PROTECTED)
+# Demonstration data is separate from measured campus accounting.
+@app.get("/stats/demo")
+async def synthetic_stats():
+    return demo_stats()
+
+
 @app.get("/stats/live")
-async def live_stats(db = Depends(get_db)):
-    from sqlalchemy import text
-    try:
-        # Get real counts from Supabase
-        device_count = db.execute(text("SELECT COUNT(DISTINCT device_id) FROM sensor_readings")).scalar() or 0
-        total_power = db.execute(text("SELECT SUM(power_kw) FROM sensor_readings")).scalar() or 0.0
-        
-        return {
-            "total_co2e_today": total_power * 0.85, # Simple conversion factor
-            "active_devices": device_count,
-            "efficiency_index": 0.92,
-            "anomalies": len(alert_system.get_active_alerts())
-        }
-    except Exception as e:
-        return {
-            "total_co2e_today": 842.0, 
-            "active_devices": 127,
-            "efficiency_index": 0.94,
-            "anomalies": 3,
-            "error": str(e)
-        }
+async def live_stats():
+    # Existing rows have unknown energy semantics/provenance and 0.85 is not
+    # a documented applicable factor. Do not query/mix them or invent totals.
+    return JSONResponse(status_code=503, content=live_unavailable())
 
 if __name__ == "__main__":
     import uvicorn

@@ -1,0 +1,11 @@
+{
+  "period_start": "2026-02-24T00:00:00+05:30",
+  "period_end": "2026-02-25T00:00:00+05:30",
+  "source": "Fixed synthetic sample building values from the original Analytics page; not campus sensors",
+  "buildings": [
+    {"meter_id": "sample-block-a", "name": "Block A", "energy_kwh": 156.2},
+    {"meter_id": "sample-block-b", "name": "Block B", "energy_kwh": 89.4},
+    {"meter_id": "sample-block-c", "name": "Block C", "energy_kwh": 67.8},
+    {"meter_id": "sample-library", "name": "Library", "energy_kwh": 23.1}
+  ]
+}

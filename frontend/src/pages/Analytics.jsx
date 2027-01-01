@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { demoBuildings, demoCarbonKg, demoStats } from '../demo-data';
 import {
     BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
     LineChart, Line, PieChart, Pie, Cell, AreaChart, Area
@@ -8,22 +9,12 @@ import { Download, Filter, Building2, TrendingUp, Calendar, ArrowDown, ArrowUp }
 const Analytics = () => {
     const [view, setView] = useState('daily');
 
-    const buildingData = [
-        { name: 'Block A', energy: 156.2, co2e: 132.8, devices: 80 },
-        { name: 'Block B', energy: 89.4, co2e: 76.0, devices: 87 },
-        { name: 'Block C', energy: 67.8, co2e: 57.6, devices: 38 },
-        { name: 'Library', energy: 23.1, co2e: 19.6, devices: 17 }
-    ];
-
+    const buildingData = demoBuildings.map(row => ({ name: row.name, energy: row.energy_kwh, co2e: row.co2e }));
     const timelineData = [
-        { date: 'Mon', energy: 45, co2e: 38 },
-        { date: 'Tue', energy: 52, co2e: 44 },
-        { date: 'Wed', energy: 48, co2e: 41 },
-        { date: 'Thu', energy: 61, co2e: 52 },
-        { date: 'Fri', energy: 55, co2e: 47 },
-        { date: 'Sat', energy: 32, co2e: 28 },
-        { date: 'Sun', energy: 28, co2e: 24 },
-    ];
+        { date: 'Mon', energy: 45 }, { date: 'Tue', energy: 52 }, { date: 'Wed', energy: 48 },
+        { date: 'Thu', energy: 61 }, { date: 'Fri', energy: 55 }, { date: 'Sat', energy: 32 },
+        { date: 'Sun', energy: 28 },
+    ].map(row => ({ ...row, co2e: demoCarbonKg(row.energy) }));
 
     const efficiencyData = [
         { name: 'Air Conditioning', value: 72 },
@@ -39,36 +30,36 @@ const Analytics = () => {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
                 <div>
                     <h2 style={{ fontSize: '1.875rem', fontWeight: 700, marginBottom: '0.25rem' }}>Analytics Engine</h2>
-                    <p style={{ color: 'var(--text-muted)' }}>Deep dive into campus-wide carbon performance</p>
+                    <p style={{ color: 'var(--text-muted)' }}>Synthetic samples, not measured campus performance. Weekly and daily examples are separate fixtures.</p>
                 </div>
-                <button className="glass-card" style={{ padding: '0.75rem 1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--accent-secondary)', border: 'none', color: 'white', fontWeight: 600 }}>
+                <button disabled className="glass-card" style={{ padding: '0.75rem 1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--accent-secondary)', border: 'none', color: 'white', fontWeight: 600 }}>
                     <Download size={18} />
-                    Export Intelligence Report
+                    Export unavailable (demo only)
                 </button>
             </div>
 
             {/* Insight Grid */}
             <div className="stat-grid" style={{ marginBottom: '2rem' }}>
                 <div className="glass-card" style={{ padding: '1.5rem' }}>
-                    <div style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '0.5rem' }}>Total Energy Optimization</div>
-                    <div style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--accent-primary)' }}>+14.2% <ArrowUp size={20} style={{ display: 'inline' }} /></div>
-                    <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>Compared to previous month</p>
+                    <div style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '0.5rem' }}>Measured energy savings</div>
+                    <div style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--accent-primary)' }}>Unavailable</div>
+                    <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>No verified baseline period</p>
                 </div>
                 <div className="glass-card" style={{ padding: '1.5rem' }}>
-                    <div style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '0.5rem' }}>Carbon Intensity</div>
-                    <div style={{ fontSize: '1.5rem', fontWeight: 700, color: '#f87171' }}>0.48 <span style={{ fontSize: '0.875rem' }}>kg/kWh</span></div>
-                    <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>Target: 0.40 kg/kWh</p>
+                    <div style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '0.5rem' }}>Demo emission coefficient</div>
+                    <div style={{ fontSize: '1.5rem', fontWeight: 700, color: '#f87171' }}>{demoStats.factor.kg_co2e_per_kwh} <span style={{ fontSize: '0.875rem' }}>{demoStats.factor.unit}</span></div>
+                    <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>{demoStats.factor.id} — unverified, not official</p>
                 </div>
                 <div className="glass-card" style={{ padding: '1.5rem' }}>
-                    <div style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '0.5rem' }}>Renewal Energy Mix</div>
-                    <div style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--accent-warm)' }}>22.5%</div>
-                    <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>Solar + Grid Balance</p>
+                    <div style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '0.5rem' }}>Measured renewable mix</div>
+                    <div style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--accent-warm)' }}>Unavailable</div>
+                    <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>No verified source mix</p>
                 </div>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(500px, 1fr))', gap: '2rem' }}>
                 <div className='glass-card' style={{ padding: '1.5rem' }}>
-                    <h3 style={{ fontSize: '1.125rem', fontWeight: 600, marginBottom: '1.5rem' }}>Building Energy Benchmark</h3>
+                    <h3 style={{ fontSize: '1.125rem', fontWeight: 600, marginBottom: '1.5rem' }}>Demo building intervals (24 Feb 2026, IST)</h3>
                     <ResponsiveContainer width='100%' height={300}>
                         <BarChart data={buildingData}>
                             <CartesianGrid strokeDasharray='3 3' vertical={false} stroke="rgba(255,255,255,0.05)" />
@@ -91,8 +82,8 @@ const Analytics = () => {
                             <YAxis stroke="#64748b" fontSize={12} />
                             <Tooltip />
                             <Legend />
-                            <Line type='monotone' dataKey='energy' stroke='var(--accent-secondary)' strokeWidth={3} dot={{ r: 4 }} name='Energy' />
-                            <Line type='monotone' dataKey='co2e' stroke='var(--accent-primary)' strokeWidth={3} dot={{ r: 4 }} name='Carbon' />
+                            <Line type='monotone' dataKey='energy' stroke='var(--accent-secondary)' strokeWidth={3} dot={{ r: 4 }} name='Demo energy (kWh)' />
+                            <Line type='monotone' dataKey='co2e' stroke='var(--accent-primary)' strokeWidth={3} dot={{ r: 4 }} name='Demo CO₂e (kg)' />
                         </LineChart>
                     </ResponsiveContainer>
                 </div>
