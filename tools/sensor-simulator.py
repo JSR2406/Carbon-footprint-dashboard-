@@ -2,7 +2,7 @@ import time
 import json
 import random
 from paho.mqtt import client as mqtt_client
-from datetime import datetime
+from datetime import datetime, timezone
 
 # Connection parameters
 BROKER = "localhost"
@@ -36,7 +36,9 @@ while True:
             "room": d["room"],
             "lat": 18.6544 + random.uniform(-0.001, 0.001),
             "lng": 73.7731 + random.uniform(-0.001, 0.001),
-            "timestamp": datetime.now().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "data_origin": "synthetic_simulator",
+            "energy_kind": "unknown"
         }
         topic = f"campus/sensors/{d['id']}/data"
         try:

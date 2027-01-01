@@ -12,7 +12,9 @@ CREATE TABLE IF NOT EXISTS sensor_readings (
     room TEXT NOT NULL,
     lat FLOAT NOT NULL,
     lng FLOAT NOT NULL,
-    timestamp TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    timestamp TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    data_origin TEXT NOT NULL DEFAULT 'unknown',
+    energy_kind TEXT NOT NULL DEFAULT 'unknown'
 );
 
 -- Index for device lookups
@@ -25,7 +27,7 @@ CREATE OR REPLACE VIEW hourly_carbon_metrics AS
 SELECT 
     device_id,
     date_trunc('hour', timestamp) as hour,
-    avg(power_kw) * 0.85 as co2e_kg_hour, -- EF = 0.85
-    sum(energy_kwh) as total_energy
+    NULL::DOUBLE PRECISION as co2e_kg_hour, -- no verified energy semantics or factor
+    NULL::DOUBLE PRECISION as total_energy
 FROM sensor_readings
 GROUP BY device_id, hour;

@@ -8,13 +8,15 @@ load_dotenv()
 
 # Supabase Postgres Connection String
 # Format: postgresql://[user]:[password]@[host]:[port]/[database]
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:password@db.anubbaummlhpgmemwxzv.supabase.co:5432/postgres?sslmode=require")
+DATABASE_URL = os.getenv("DATABASE_URL")
 
-engine = create_engine(DATABASE_URL)
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+engine = create_engine(DATABASE_URL) if DATABASE_URL else None
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine) if engine else None
 Base = declarative_base()
 
 def get_db():
+    if SessionLocal is None:
+        raise RuntimeError("DATABASE_URL not configured")
     db = SessionLocal()
     try:
         yield db

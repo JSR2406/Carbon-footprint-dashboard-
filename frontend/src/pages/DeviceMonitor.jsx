@@ -12,13 +12,13 @@ const DeviceMonitor = () => {
 
     useEffect(() => {
         // Simulated fetch
-        setTimeout(() => {
+        const timer = setTimeout(() => {
             setDevice({
                 id: id || 'fan_102',
                 name: `Air Circulator ${id || '102'}`,
                 type: 'Industrial Fan',
                 location: 'Engineering Lab B, Floor 2',
-                status: 'Active',
+                status: 'Sample fixture',
                 efficiency: '92%',
                 uptime: '142h 15m',
                 current_metrics: {
@@ -31,25 +31,27 @@ const DeviceMonitor = () => {
 
             const mockHistory = Array.from({ length: 24 }, (_, i) => ({
                 time: `${i}:00`,
-                power: 0.035 + Math.random() * 0.01,
-                temp: 32 + Math.random() * 5
+                power: Number((0.035 + (i % 6) * 0.002).toFixed(3)),
+                temp: 32 + (i % 5)
             }));
             setHistory(mockHistory);
             setLoading(false);
-        }, 8000);
+        }, 100);
+        return () => clearTimeout(timer);
     }, [id]);
 
     if (loading) {
         return (
             <div style={{ height: '80vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1rem' }}>
                 <div className="pulse-emerald" style={{ width: '64px', height: '64px', borderRadius: '50%', border: '4px solid var(--accent-primary)' }}></div>
-                <p style={{ color: 'var(--text-muted)', fontWeight: 500 }}>Initializing Real-time Telemetry...</p>
+                <p style={{ color: 'var(--text-muted)', fontWeight: 500 }}>Loading fixed demo telemetry...</p>
             </div>
         );
     }
 
     return (
         <div className='device-monitor'>
+            <p role="note">Synthetic device fixture, history and maintenance examples. No live sensor, health score or calibration verified.</p>
             <button
                 onClick={() => navigate(-1)}
                 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', marginBottom: '1.5rem', fontSize: '0.875rem' }}
@@ -67,7 +69,7 @@ const DeviceMonitor = () => {
                 </div>
                 <div style={{ display: 'flex', gap: '1rem' }}>
                     <div className="glass-card" style={{ padding: '10px 20px', textAlign: 'center' }}>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Health Score</div>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Illustrative health score</div>
                         <div style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--accent-primary)' }}>98/100</div>
                     </div>
                 </div>
@@ -76,7 +78,7 @@ const DeviceMonitor = () => {
             <div className="stat-grid" style={{ marginBottom: '2rem' }}>
                 <div className="glass-card" style={{ padding: '1.5rem' }}>
                     <Zap size={20} style={{ color: 'var(--accent-warm)', marginBottom: '1rem' }} />
-                    <div style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>Real-time Load</div>
+                    <div style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>Sample instantaneous load</div>
                     <div style={{ fontSize: '1.5rem', fontWeight: 700 }}>{device.current_metrics.power} <span style={{ fontSize: '1rem', color: 'var(--text-muted)' }}>kW</span></div>
                 </div>
                 <div className="glass-card" style={{ padding: '1.5rem' }}>
@@ -131,14 +133,14 @@ const DeviceMonitor = () => {
             </div>
 
             <div className='glass-card' style={{ padding: '1.5rem' }}>
-                <h3 style={{ fontSize: '1.125rem', fontWeight: 600, marginBottom: '1.5rem' }}>Maintenance Logs</h3>
+                <h3 style={{ fontSize: '1.125rem', fontWeight: 600, marginBottom: '1.5rem' }}>Example maintenance records</h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', padding: '1rem', background: 'rgba(255,255,255,0.02)', borderRadius: '12px' }}>
                         <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
                             <ShieldCheck style={{ color: 'var(--accent-primary)' }} />
                             <div>
                                 <div style={{ fontWeight: 600 }}>Standard Calibration</div>
-                                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Automated System Verification</div>
+                                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Illustrative record, not actual verification</div>
                             </div>
                         </div>
                         <div style={{ textAlign: 'right', fontSize: '0.875rem' }}>

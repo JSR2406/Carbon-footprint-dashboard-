@@ -2,7 +2,13 @@
     "builds": [
         {
             "src": "api/index.py",
-            "use": "@vercel/python"
+            "use": "@vercel/python",
+            "config": {
+                "includeFiles": [
+                    "backend/demo_factor.json",
+                    "backend/demo_fixture.json"
+                ]
+            }
         },
         {
             "src": "frontend/package.json",
@@ -15,6 +21,10 @@
     "rewrites": [
         {
             "source": "/api/(.*)",
+            "destination": "api/index.py"
+        },
+        {
+            "source": "/stats/(.*)",
             "destination": "api/index.py"
         },
         {

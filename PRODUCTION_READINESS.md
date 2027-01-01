@@ -1,11 +1,11 @@
 # Production Readiness Checklist: DY Patil Carbon Dashboard
 
-This document tracks the final validation steps for the DY Patil Carbon Dashboard to ensure it is robust, secure, and ready for campus-wide use.
+This prototype is **not ready for production accounting**. The earlier checklist describes intended capabilities; successful builds and mock tests do not verify a campus feed, access controls, or carbon inventory.
 
 ## 🔒 Security & Authentication
 - [x] **JWT Implementation**: Standard bearer token system integrated into FastAPI.
-- [x] **Database Isolation**: Supabase Postgres connection uses SSL and complex password gating.
-- [x] **CORS Configuration**: Restricted to allow origins from Vercel/Production domains (Currently `*` for testing).
+- [ ] **Database Isolation**: Authorized live database, SSL and access controls not verified; no default remote connection.
+- [ ] **CORS Configuration**: Current wildcard configuration is development-only; restrict and test production origins.
 - [ ] **Environment Secrecy**: Verify that `JWT_SECRET` in Vercel settings is a long, random high-entropy string.
 
 ## ⚡ Performance & Scalability
@@ -25,10 +25,17 @@ This document tracks the final validation steps for the DY Patil Carbon Dashboar
 - [ ] **Data Retention Policy**: Implementation of an 18-month data archival script (Pending).
 
 ## 📡 Sensor Integration
-- [x] **MQTT Broker Connectivity**: Standard connection to `broker.emqx.io`. (Recommendation: Switch to a private EMQX cloud instance for production).
-- [x] **Simulator Verification**: `sensor-simulator.py` successfully updates live stats.
+- [ ] **MQTT Broker Connectivity**: Use only authorized private devices and authenticated transport; not tested live.
+- [x] **Synthetic input**: Simulator records explicitly synthetic with unknown energy semantics; not included in live carbon totals.
 
 ---
-**Status**: 🟢 **READY FOR PRODUCTION** (Pending final secret key rotation)
+**Status**: Synthetic prototype; measured-carbon endpoint unavailable (not production ready).
 **Date**: Feb 24, 2026
 **Lead AI Architect**: Antigravity
+
+## Carbon accounting acceptance gates
+
+- [x] Synthetic unit/reference calculation using versioned illustrative factor; no official claim.
+- [x] No-measured-data behavior: explicit 503/null instead of fictitious live totals.
+- [ ] Verified interval-meter contract/coverage; validated device identity, dates, regional factor source and scope; migration applied in authorized staging.
+- [ ] Real authenticated accounts, secrets, alert/WS access, TLS, load/monitoring and recovery. No external service was accessed for this validation.
